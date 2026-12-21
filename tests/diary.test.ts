@@ -1,0 +1,79 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { addDays, monthGrid, shiftMonth } from '../src/domain/dates.ts';
+import { parseQuickEntry, withTime } from '../src/domain/quickEntry.ts';
+import { expectedPrice, parsePrice, suggestClients, unconfirmed } from '../src/domain/diary.ts';
+import type { Entry } from '../src/domain/types.ts';
+
+const parsed = (line: string) => {
+  const { time, who, service, price } = parseQuickEntry(line);
+  return [time, who, service, price];
+};
+
+test('reads lines written like the paper diary', () => {
+  assert.deepEqual(parsed('10,00 + Ніна 100'), ['10:00', 'Ніна', '', 100]);
+  assert.deepEqual(parsed('15.00 Єгор 200'), ['15:00', 'Єгор', '', 200]);
+  assert.deepEqual(parsed('16.00 Юля фарбув 600'), ['16:00', 'Юля', 'фарбув', 600]);
+});
+
+test('accepts other orders and spellings', () => {
+  assert.deepEqual(parsed('9 Оксана'), ['09:00', 'Оксана', '', null]);
+  assert.deepEqual(parsed('Юля 16:30 стрижка 25€'), ['16:30', 'Юля', 'стрижка', 25]);
+  assert.deepEqual(parsed('11:00 Максим і Тимофій 30 євро'), ['11:00', 'Максим і Тимофій', '', 30]);
+  assert.deepEqual(parsed('12:00 Оксана Петрівна 22,50'), ['12:00', 'Оксана Петрівна', '', 22.5]);
+});
+
+test('does not invent a time or a price', () => {
+  assert.deepEqual(parsed(''), [null, '', '', null]);
+  assert.deepEqual(parsed('Юля 60'), [null, 'Юля', '', 60]);
+  assert.deepEqual(parsed('25:00 Юля'), [null, '25:00 Юля', '', null]);
+  assert.deepEqual(parsed('16'), ['16:00', '', '', null]);
+});
+
+test('learns services used before', () => {
+  assert.equal(parseQuickEntry('10:00 Юля ботокс', ['ботокс']).service, 'ботокс');
+});
+
+test('picking a time replaces the typed one and keeps the price', () => {
+  assert.equal(withTime('Юля 60', '16:00'), '16:00 Юля 60 ');
+  assert.equal(withTime('15.00 Юля 60', '16:00'), '16:00 Юля 60 ');
+});
+
+test('month grid starts on Monday and covers the month', () => {
+  const dec = monthGrid('2026-12-22');
+  assert.equal(dec[0], '2026-11-30');
+  assert.equal(dec.at(-1), '2027-01-03');
+  assert.equal(monthGrid('2027-02-10').length, 28);
+  assert.equal(shiftMonth('2027-01-31', 1), '2027-02-01');
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+});
+
+const entry = (e: Partial<Entry>): Entry => ({
+  id: 'x', date: '2026-12-01', time: '10:00', who: 'Ірина', service: '', price: null, done: false, clientId: null, ...e,
+});
+
+test('offers the price of the last finished visit', () => {
+  const past = [
+    entry({ clientId: 'a', done: true, price: 20 }),
+    entry({ clientId: 'a', done: true, price: 25, date: '2026-12-05' }),
+    entry({ clientId: 'a', price: 99, date: '2026-12-09' }),
+  ];
+  assert.equal(expectedPrice(entry({ clientId: 'a' }), past), 25);
+  assert.equal(expectedPrice(entry({ clientId: 'a', price: 0 }), past), 0);
+  assert.equal(expectedPrice(entry({}), past), null);
+});
+
+test('keeps same-named clients apart', () => {
+  const clients = [{ id: 'a', name: 'Ірина', note: '1' }, { id: 'b', name: 'Ірина', note: '2' }];
+  assert.deepEqual(suggestClients(clients, [entry({ clientId: 'b', done: true })], 'ір').map((c) => c.id), ['b', 'a']);
+  assert.deepEqual(suggestClients(clients, [], ''), []);
+});
+
+test('unconfirmed visits are only those before today', () => {
+  const list = [entry({ date: '2026-12-02' }), entry({ date: '2026-12-03' }), entry({ done: true })];
+  assert.deepEqual(unconfirmed(list, '2026-12-03').map((e) => e.date), ['2026-12-02']);
+});
+
+test('price text', () => {
+  assert.deepEqual(['', '25', '22,5', 'abc', '-5'].map(parsePrice), [null, 25, 22.5, undefined, undefined]);
+});

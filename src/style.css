@@ -1,9 +1,19 @@
 @import 'tailwindcss';
 
-/* Colours from the mockup: use as bg-accent, text-ink, bg-paper, bg-muted. */
+/* Colours from the mockup: use as bg-accent, text-ink, border-line and so on. */
 @theme {
   --color-paper: #fbf7f2;
   --color-ink: #2a2421;
+  --color-soft: #6b605a;
   --color-accent: #a63d40;
+  --color-blush: #f3ddd9;
   --color-muted: #ece8e1;
+  --color-line: #d9cec4;
+  --color-done: #e6efe9;
+  --color-done-ink: #2f6a4f;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink; }
+  button { @apply cursor-pointer; }
 }

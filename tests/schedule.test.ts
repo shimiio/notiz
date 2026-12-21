@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextMornings } from '../src/schedule.ts';
+import { nextMornings } from '../src/domain/schedule.ts';
 
 const show = (d: Date) => [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes()].join('-');
 

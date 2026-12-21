@@ -1,67 +1,34 @@
-import { useCallback, useEffect, useState } from 'react';
-import { phone } from './phone';
-import { t } from './i18n';
-import { nextMornings } from './schedule';
+import { useEffect, useState } from 'react';
+import { Diary } from './screens/Diary';
+import { ReminderTest } from './screens/ReminderTest';
+import { toKey } from './domain/dates';
+import { fakeClients, fakeEntries } from './fakeData';
 
-const format = (d: Date) =>
-  new Intl.DateTimeFormat('uk', { dateStyle: 'medium', timeStyle: 'medium' }).format(d);
-
-const button = 'min-h-14 rounded-2xl bg-accent font-bold text-white active:opacity-80';
-
-export function App() {
-  const [time, setTime] = useState('08:00');
-  const [status, setStatus] = useState<Awaited<ReturnType<typeof phone.status>>>();
-  const [error, setError] = useState('');
-
-  const run = useCallback(async (action?: () => Promise<unknown>) => {
-    try {
-      setError('');
-      await action?.();
-      setStatus(await phone.status());
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  }, []);
-
+/** Today's date; updates when the app is reopened on another day. */
+function useToday() {
+  const [today, setToday] = useState(() => toKey(new Date()));
   useEffect(() => {
-    const refresh = () => void run();
-    refresh();
+    const refresh = () => setToday(toKey(new Date()));
     document.addEventListener('visibilitychange', refresh);
     return () => document.removeEventListener('visibilitychange', refresh);
-  }, [run]);
+  }, []);
+  return today;
+}
 
-  const soon = () => {
-    const at = new Date(Date.now() + 2 * 60_000);
-    return phone.schedule([{ id: 1, title: t.soonTitle, body: t.plannedFor(format(at)), at }]);
-  };
+export function App() {
+  const today = useToday();
+  const [entries, setEntries] = useState(() => fakeEntries(today));
+  const [testing, setTesting] = useState(false);
 
-  const daily = () =>
-    phone.schedule(
-      nextMornings(new Date(), time, 7).map((at, i) => ({
-        id: 100 + i,
-        title: t.dailyTitle,
-        body: t.plannedFor(format(at)),
-        at,
-        badge: 3,
-      })),
-    );
-
+  if (testing) return <ReminderTest onBack={() => setTesting(false)} />;
   return (
-    <main className="flex min-h-dvh flex-col gap-3.5 bg-paper px-5 pt-[calc(env(safe-area-inset-top)+24px)] pb-[calc(env(safe-area-inset-bottom)+24px)] text-[17px] text-ink">
-      <h1 className="text-2xl font-extrabold">{t.title}</h1>
-      <p>{t.notifications}: {status?.notifications ? t.yes : t.no}</p>
-      <p>{t.exact}: {status?.exact ? t.yes : t.no}</p>
-      <button className={button} onClick={() => run(phone.allow)}>{t.allow}</button>
-      <button className={button} onClick={() => run(soon)}>{t.soon}</button>
-      <label className="flex items-center justify-between gap-3">
-        {t.time}
-        <input className="min-h-12 rounded-xl bg-white px-3" type="time" required value={time} onChange={(e) => e.target.value && setTime(e.target.value)} />
-      </label>
-      <button className={button} onClick={() => run(daily)}>{t.daily}</button>
-      <button className="min-h-14 rounded-2xl bg-muted font-bold" onClick={() => run(phone.clear)}>{t.clear}</button>
-      {error && <p className="font-bold text-accent">{t.error}: {error}</p>}
-      <p>{t.pending}: {status?.pending.length ? '' : t.none}</p>
-      <ul>{status?.pending.map((n) => <li key={n.id}>{n.body}</li>)}</ul>
-    </main>
+    <Diary
+      today={today}
+      entries={entries}
+      clients={fakeClients}
+      onSave={(entry) => setEntries((all) => [...all.filter((e) => e.id !== entry.id), entry])}
+      onRemove={(id) => setEntries((all) => all.filter((e) => e.id !== id))}
+      onOpenTest={() => setTesting(true)}
+    />
   );
 }
