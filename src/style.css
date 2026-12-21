@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+
+/* Colours from the mockup: use as bg-accent, text-ink, bg-paper, bg-muted. */
+@theme {
+  --color-paper: #fbf7f2;
+  --color-ink: #2a2421;
+  --color-accent: #a63d40;
+  --color-muted: #ece8e1;
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.idea/
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# Private project brief
+CLAUDE.md
