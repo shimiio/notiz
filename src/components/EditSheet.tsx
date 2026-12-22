@@ -22,7 +22,7 @@ export function EditSheet({ entry, client, onSave, onRemove, onClose }: Props) {
 
   const price = parsePrice(priceText);
   const who = draft.who.trim();
-  const problem = !who ? t.needWho : price === undefined ? t.badPrice : null;
+  const problem = price === undefined ? t.badPrice : null;
 
   const save = () => {
     if (problem || price === undefined) return;

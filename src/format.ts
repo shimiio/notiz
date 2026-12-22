@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { fromKey } from './domain/dates';
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -12,3 +13,6 @@ const weekday = new Intl.DateTimeFormat('uk', { weekday: 'long' });
 export const formatWeekday = (key: string) => capital(weekday.format(fromKey(key)));
 export const formatShortDay = (key: string) => shortDate.format(fromKey(key));
 export const formatPrice = (price: number) => `${euro.format(price)} €`;
+
+/** What to call an entry on screen: many are written without a name. */
+export const entryTitle = ({ who, service }: { who: string; service: string }) => who || service || t.noName;

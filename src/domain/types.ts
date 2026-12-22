@@ -13,6 +13,7 @@ export interface Entry {
   date: string;
   /** Local wall-clock time, HH:MM. */
   time: string;
+  /** Name or description; empty when she wrote only the time. */
   who: string;
   service: string;
   /** Euro; null when not known yet. */

@@ -76,7 +76,7 @@ test('damaged or foreign files are refused', () => {
     '', '{}', '[]', '{"app":"other"}',
     JSON.stringify({ ...good, version: 2 }),
     JSON.stringify({ ...good, entries: undefined }),
-    ...[{ date: '2026-02-30' }, { time: '25:00' }, { who: '' }, { price: '5' }, { id: 7 }].map((change) =>
+    ...[{ date: '2026-02-30' }, { time: '25:00' }, { who: undefined }, { price: '5' }, { id: 7 }].map((change) =>
       JSON.stringify({ ...good, entries: [{ ...good.entries[0], ...change }] })),
     JSON.stringify({ ...good, entries: [good.entries[0], good.entries[0]] }),
   ];
@@ -91,4 +91,9 @@ test('backup nudge after a week, only when there are entries', () => {
   assert.equal(backupDue(data([entry({})]), '2026-12-26'), false);
   assert.equal(backupDue(data([entry({})]), '2026-12-27'), true);
   assert.equal(backupDue(data([]), '2027-01-27'), false);
+});
+
+test('an entry without a name survives backup and restore', () => {
+  const saved = data([entry({ who: '', service: '' })]);
+  assert.deepEqual(parseBackup(toBackup(saved), '2026-12-22').entries, saved.entries);
 });

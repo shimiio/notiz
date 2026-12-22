@@ -34,7 +34,7 @@ export function AddSheet({ day, today, entries, clients, onSave, onClose }: Prop
   const service = parsed.service || last?.service || '';
   const price = parsed.price ?? last?.price ?? null;
   const [hour, minute] = parsed.time?.split(':') ?? [];
-  const missing = !parsed.who ? t.needWho : !parsed.time ? t.needTime : null;
+  const missing = !parsed.time ? t.needTime : null;
 
   // A day written in the line moves the date; the buttons above can still change it afterwards.
   const typeLine = (text: string) => {
@@ -49,7 +49,7 @@ export function AddSheet({ day, today, entries, clients, onSave, onClose }: Prop
   };
 
   const save = () => {
-    if (!parsed.time || !parsed.who) return;
+    if (!parsed.time) return;
     onSave({
       id: newId(), date, time: parsed.time, who: parsed.who, service, price, done: false, clientId: picked?.id ?? null,
     });
@@ -100,7 +100,7 @@ export function AddSheet({ day, today, entries, clients, onSave, onClose }: Prop
           <div aria-live="polite" className="font-bold wrap-anywhere">
             <span className="text-sm font-semibold text-soft">{formatDay(date)}</span>
             <br />
-            {[parsed.time, parsed.who, service, price !== null && formatPrice(price)].filter(Boolean).join(' · ') || '…'}
+            {[parsed.time, parsed.who || (parsed.time && t.noName), service, price !== null && formatPrice(price)].filter(Boolean).join(' · ') || '…'}
           </div>
           <PrimaryButton type="submit" disabled={missing !== null}>{missing ?? t.add}</PrimaryButton>
         </div>

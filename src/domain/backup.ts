@@ -39,7 +39,7 @@ function entry(x: unknown, clientIds: Set<string>): Entry {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) bad('time');
   if (price !== null && !(typeof price === 'number' && Number.isFinite(price) && price >= 0)) bad('price');
   return {
-    id: filled(x.id, 'entry id'), date: day(x.date), time, who: filled(x.who, 'who'), service: text(x.service ?? '', 'service'),
+    id: filled(x.id, 'entry id'), date: day(x.date), time, who: text(x.who, 'who'), service: text(x.service ?? '', 'service'),
     price: price as number | null, done: x.done === true,
     clientId: typeof x.clientId === 'string' && clientIds.has(x.clientId) ? x.clientId : null,
   };

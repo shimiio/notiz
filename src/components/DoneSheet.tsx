@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { parsePrice } from '../domain/diary';
 import type { Entry } from '../domain/types';
+import { entryTitle } from '../format';
 import { t } from '../i18n';
 import { Field, inputClass, PrimaryButton, Sheet } from './ui';
 
@@ -16,7 +17,7 @@ export function DoneSheet({ entry, suggested, onDone, onClose }: Props) {
   const [text, setText] = useState(suggested === null ? '' : String(suggested));
   const price = parsePrice(text);
   return (
-    <Sheet title={entry.who} onClose={onClose}>
+    <Sheet title={entryTitle(entry)} onClose={onClose}>
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (price !== undefined) onDone(price); }}>
         <Field label={t.received}>
           <input

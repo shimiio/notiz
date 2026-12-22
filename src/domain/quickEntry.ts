@@ -96,9 +96,7 @@ function nameAndService(words: string[], knownServices: string[]): [who: string,
   if (from > 0) return [words.slice(0, from).join(' '), words.slice(from).join(' ')];
   // "стрижка і фарбування Юля"
   while (from < words.length && (isService(words[from]) || (JOINERS.includes(words[from]) && isService(words[from + 1] ?? '')))) from++;
-  const who = words.slice(from).join(' ');
-  // Only a service was written: better an entry called "стрижка" than none.
-  return who ? [who, words.slice(0, from).join(' ')] : [words.join(' '), ''];
+  return [words.slice(from).join(' '), words.slice(0, from).join(' ')];
 }
 
 export function parseQuickEntry(line: string, today: string, knownServices: string[] = []): QuickEntry {

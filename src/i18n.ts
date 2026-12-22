@@ -22,7 +22,7 @@ export const t = {
   line: 'Час, хто, що і скільки',
   lineExample: '16:00 Юля фарбування 60',
   needTime: 'Вибери час',
-  needWho: "Напиши ім'я або опис",
+  noName: 'Без імені',
   date: 'Дата',
   timeField: 'Час',
   who: "Хто (ім'я або опис)",

@@ -38,7 +38,7 @@ test('understands a day written in the line', () => {
   assert.deepEqual(day('23.12 16.00 Юля 60'), ['2026-12-23', '16:00', 'Юля', 60]);
   assert.deepEqual(day('16:00 23.12 Юля'), ['2026-12-23', '16:00', 'Юля', null]);
   assert.deepEqual(day('23.12 16 Юля'), ['2026-12-23', '16:00', 'Юля', null]);
-  assert.deepEqual(day('23.12 стрижка'), ['2026-12-23', null, 'стрижка', null]);
+  assert.deepEqual(day('23.12 стрижка'), ['2026-12-23', null, '', null]);
   assert.deepEqual(day('23.12.2026 9:30 Юля'), ['2026-12-23', '09:30', 'Юля', null]);
   assert.deepEqual(day('5 січня 11 Юля 25'), ['2027-01-05', '11:00', 'Юля', 25]);
   assert.deepEqual(day('завтра 11:00 Юля'), ['2026-12-23', '11:00', 'Юля', null]);
@@ -56,7 +56,7 @@ test('does not mistake times and prices for days', () => {
 test('service before the name', () => {
   assert.deepEqual(parsed('16 стрижка Юля 25'), ['16:00', 'Юля', 'стрижка', 25]);
   assert.deepEqual(parsed('16 стрижка і фарбування Юля'), ['16:00', 'Юля', 'стрижка і фарбування', null]);
-  assert.deepEqual(parsed('16 стрижка 25'), ['16:00', 'стрижка', '', 25]);
+  assert.deepEqual(parsed('16 стрижка 25'), ['16:00', '', 'стрижка', 25]);
 });
 
 test('learns services used before', () => {

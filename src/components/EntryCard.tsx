@@ -1,5 +1,5 @@
 import type { Entry } from '../domain/types';
-import { formatPrice } from '../format';
+import { entryTitle, formatPrice } from '../format';
 import { t } from '../i18n';
 
 interface Props {
@@ -16,14 +16,14 @@ interface Props {
 
 /** One line of the diary page. */
 export function EntryCard({ entry, note, today, justDone, onEdit, onDone, onRemember }: Props) {
-  const details = [entry.service, note].filter(Boolean).join(' · ');
+  const details = [entry.who && entry.service, note].filter(Boolean).join(' · ');
   const price = entry.price === null ? '' : formatPrice(entry.price);
   return (
     <li className="flex flex-wrap items-center gap-x-2 border-b-[1.5px] border-line">
       <button type="button" onClick={onEdit} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 text-left active:bg-muted">
         <span className="w-12 shrink-0 font-extrabold">{entry.time}</span>
         <span className="min-w-0">
-          <span className="block font-name text-name leading-tight font-semibold text-pen wrap-anywhere">{entry.who}</span>
+          <span className="block font-name text-name leading-tight font-semibold text-pen wrap-anywhere">{entryTitle(entry)}</span>
           {details && <span className="block text-sm text-soft wrap-anywhere">{details}</span>}
         </span>
       </button>
