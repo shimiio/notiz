@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ClientSheet } from '../components/ClientSheet';
 import { AddSheet } from '../components/AddSheet';
 import { Calendar } from '../components/Calendar';
 import { DoneSheet } from '../components/DoneSheet';
@@ -6,6 +7,7 @@ import { EditSheet } from '../components/EditSheet';
 import { EntryCard } from '../components/EntryCard';
 import { shiftMonth } from '../domain/dates';
 import { expectedPrice, onDay, unconfirmed } from '../domain/diary';
+import { newId } from '../domain/id';
 import type { Client, Entry } from '../domain/types';
 import { formatDay, formatMonth } from '../format';
 import { t } from '../i18n';
@@ -16,14 +18,15 @@ interface Props {
   clients: Client[];
   onSave: (entry: Entry) => void;
   onRemove: (id: string) => void;
+  onSaveClient: (client: Client) => void;
   onOpenTest: () => void;
 }
 
-type Open = { kind: 'add' } | { kind: 'edit' | 'done'; entry: Entry } | null;
+type Open = { kind: 'add' } | { kind: 'edit' | 'done' | 'remember'; entry: Entry } | null;
 
 const roundButton = 'flex size-11 items-center justify-center rounded-full text-2xl active:bg-muted';
 
-export function Diary({ today, entries, clients, onSave, onRemove, onOpenTest }: Props) {
+export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient, onOpenTest }: Props) {
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(today);
   const [open, setOpen] = useState<Open>(null);
@@ -54,7 +57,7 @@ export function Diary({ today, entries, clients, onSave, onRemove, onOpenTest }:
   };
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md pt-[calc(env(safe-area-inset-top)+16px)] pb-32">
+    <main className="mx-auto min-h-dvh max-w-md pt-[calc(env(safe-area-inset-top)+16px)] pb-48">
       <header className="flex items-center justify-between pr-2 pb-3 pl-5">
         <h1 className="text-2xl font-extrabold">{formatMonth(month)}</h1>
         <div className="flex">
@@ -95,13 +98,14 @@ export function Diary({ today, entries, clients, onSave, onRemove, onOpenTest }:
                 key={entry.id} entry={entry} note={noteFor(entry)} today={today}
                 onEdit={() => setOpen({ kind: 'edit', entry })}
                 onDone={() => setOpen({ kind: 'done', entry })}
+                onRemember={() => setOpen({ kind: 'remember', entry })}
               />
             ))}
           </ul>
         )}
       </section>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 mx-auto max-w-md bg-linear-to-t from-paper from-60% px-5 pt-8 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4rem)] mx-auto max-w-md bg-linear-to-t from-paper from-60% px-5 pt-8 pb-3">
         <button
           type="button" onClick={() => setOpen({ kind: 'add' })}
           className="pointer-events-auto min-h-16 w-full rounded-2xl bg-accent text-xl font-extrabold text-white shadow-lg shadow-accent/30 active:opacity-80"
@@ -120,6 +124,15 @@ export function Diary({ today, entries, clients, onSave, onRemove, onOpenTest }:
         <DoneSheet
           entry={open.entry} suggested={expectedPrice(open.entry, entries)}
           onDone={(price) => save({ ...open.entry, done: true, price })} onClose={close}
+        />
+      )}
+      {open?.kind === 'remember' && (
+        <ClientSheet
+          client={{ id: newId(), name: open.entry.who, note: '' }} clients={clients} onClose={close}
+          onSave={(client) => {
+            onSaveClient(client);
+            save({ ...open.entry, who: client.name, clientId: client.id });
+          }}
         />
       )}
     </main>

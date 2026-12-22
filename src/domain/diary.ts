@@ -32,3 +32,30 @@ export function parsePrice(text: string): number | null | undefined {
   if (!s) return null;
   return /^\d+(\.\d{1,2})?$/.test(s) ? Number(s) : undefined;
 }
+
+const sum = (entries: Entry[]) => entries.reduce((total, e) => total + (e.price ?? 0), 0);
+
+/** Finished visits of a client, newest first, and what they paid in total. */
+export function clientHistory(entries: Entry[], clientId: string) {
+  const visits = entries.filter((e) => e.clientId === clientId && e.done).sort(byTime).reverse();
+  return { visits, earned: sum(visits) };
+}
+
+/** Money of the month that contains `day`. Only visits marked done count as earned. */
+export function monthMoney(entries: Entry[], day: string, today: string) {
+  const month = entries.filter((e) => e.date.slice(0, 7) === day.slice(0, 7));
+  const visits = month.filter((e) => e.done).sort(byTime).reverse();
+  return { visits, earned: sum(visits), expected: sum(month.filter((e) => !e.done && e.date >= today)) };
+}
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** A second client with the same name needs a note that tells them apart. */
+export const needsNote = (clients: Client[], client: Client) =>
+  clients.some((c) => c.id !== client.id && sameName(c.name, client.name) && (!client.note.trim() || sameName(c.note, client.note)));
+
+/** Clients matching the search in name or note, by name. */
+export const searchClients = (clients: Client[], query: string) =>
+  clients
+    .filter((c) => `${c.name} ${c.note}`.toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name, 'uk') || a.note.localeCompare(b.note, 'uk'));

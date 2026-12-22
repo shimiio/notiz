@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, monthGrid, shiftMonth } from '../src/domain/dates.ts';
 import { parseQuickEntry, withTime } from '../src/domain/quickEntry.ts';
-import { expectedPrice, parsePrice, suggestClients, unconfirmed } from '../src/domain/diary.ts';
+import { clientHistory, expectedPrice, monthMoney, needsNote, parsePrice, searchClients, suggestClients, unconfirmed } from '../src/domain/diary.ts';
 import type { Entry } from '../src/domain/types.ts';
 
 const parsed = (line: string) => {
@@ -76,4 +76,34 @@ test('unconfirmed visits are only those before today', () => {
 
 test('price text', () => {
   assert.deepEqual(['', '25', '22,5', 'abc', '-5'].map(parsePrice), [null, 25, 22.5, undefined, undefined]);
+});
+
+test('month money counts only finished visits as earned', () => {
+  const list = [
+    entry({ date: '2026-12-01', done: true, price: 25 }),
+    entry({ date: '2026-12-03', done: true, price: null }),
+    entry({ date: '2026-12-04', price: 99 }),
+    entry({ date: '2026-12-20', price: 40 }),
+    entry({ date: '2026-11-30', done: true, price: 70 }),
+  ];
+  const { visits, earned, expected } = monthMoney(list, '2026-12-15', '2026-12-10');
+  assert.deepEqual([visits.map((v) => v.date), earned, expected], [['2026-12-03', '2026-12-01'], 25, 40]);
+});
+
+test('client history ignores planned visits and namesakes', () => {
+  const list = [
+    entry({ clientId: 'a', done: true, price: 20 }),
+    entry({ clientId: 'a', price: 50 }),
+    entry({ clientId: 'b', done: true, price: 30 }),
+  ];
+  const { visits, earned } = clientHistory(list, 'a');
+  assert.deepEqual([visits.length, earned], [1, 20]);
+});
+
+test('a namesake needs a different note', () => {
+  const clients = [{ id: 'a', name: 'Ірина', note: 'блонд' }];
+  const check = (name: string, note: string, id = 'b') => needsNote(clients, { id, name, note });
+  assert.deepEqual([check('ірина ', ''), check('Ірина', 'Блонд'), check('Ірина', 'довге'), check('Юля', '')], [true, true, false, false]);
+  assert.equal(check('Ірина', '', 'a'), false);
+  assert.deepEqual(searchClients(clients, 'бло').length, 1);
 });
