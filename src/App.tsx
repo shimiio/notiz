@@ -58,7 +58,7 @@ export function App() {
   const [syncError, setSyncError] = useState('');
 
   // Every screen opens from its top.
-  useEffect(() => window.scrollTo(0, 0), [tab, page]);
+  useEffect(() => { window.scrollTo(0, 0); }, [tab, page]);
 
   const theme = data?.settings.theme;
   const names = data?.settings.names;
