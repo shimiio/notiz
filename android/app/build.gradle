@@ -7,11 +7,18 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Passwords and the path of the signing key. The file stays out of git, see README.md.
+def signing = new Properties()
+def signingFile = rootProject.file('keystore.properties')
+if (signingFile.exists()) {
+    signingFile.withInputStream { signing.load(it) }
+}
+
 android {
     namespace = "app.notiz.diary"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.notiz.diary"
+        applicationId "app.notiz"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"
@@ -22,10 +29,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (signingFile.exists()) {
+            release {
+                storeFile file(signing['storeFile'])
+                storePassword signing['password']
+                keyAlias 'notiz'
+                keyPassword signing['password']
+            }
+        }
+    }
     buildTypes {
+        debug {
+            // The test build is a separate app (app.notiz.diary) that can sit next to the real one.
+            applicationIdSuffix ".diary"
+        }
         release {
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.findByName('release')
+            // Not shrunk: a few megabytes are not worth the risk of breaking a plugin.
+            minifyEnabled false
         }
     }
 }

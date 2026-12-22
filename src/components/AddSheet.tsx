@@ -26,7 +26,8 @@ export function AddSheet({ day, today, entries, clients, onSave, onClose }: Prop
   const [line, setLine] = useState('');
   const [client, setClient] = useState<Client | null>(null);
 
-  const parsed = parseQuickEntry(line, entries.map((e) => e.service));
+  const services = entries.map((e) => e.service);
+  const parsed = parseQuickEntry(line, today, services);
   // Changing the name after picking a client drops the link to that client.
   const picked = client && client.name.toLowerCase() === parsed.who.toLowerCase() ? client : null;
   const last = picked ? lastVisit(entries, picked.id) : undefined;
@@ -34,6 +35,13 @@ export function AddSheet({ day, today, entries, clients, onSave, onClose }: Prop
   const price = parsed.price ?? last?.price ?? null;
   const [hour, minute] = parsed.time?.split(':') ?? [];
   const missing = !parsed.who ? t.needWho : !parsed.time ? t.needTime : null;
+
+  // A day written in the line moves the date; the buttons above can still change it afterwards.
+  const typeLine = (text: string) => {
+    setLine(text);
+    const written = parseQuickEntry(text, today, services).date;
+    if (written && written !== parsed.date) setDate(written);
+  };
 
   const pickClient = (c: Client) => {
     setClient(c);
@@ -63,7 +71,7 @@ export function AddSheet({ day, today, entries, clients, onSave, onClose }: Prop
           <input
             autoFocus aria-label={t.line} placeholder={t.lineExample} value={line} enterKeyHint="done" autoComplete="off"
             className={`${inputClass} min-h-16 text-xl! font-bold placeholder:font-normal placeholder:text-soft`}
-            onChange={(e) => setLine(e.target.value)}
+            onChange={(e) => typeLine(e.target.value)}
           />
           {!picked && (
             <div className="mt-2 flex flex-wrap gap-2 empty:hidden">
@@ -76,13 +84,13 @@ export function AddSheet({ day, today, entries, clients, onSave, onClose }: Prop
 
         <div className="grid grid-cols-7 gap-1.5">
           {HOURS.map((h) => (
-            <Chip key={h} active={h === hour} onClick={() => setLine(withTime(line, `${h}:00`))}>{h}</Chip>
+            <Chip key={h} active={h === hour} onClick={() => setLine(withTime(line, `${h}:00`, today))}>{h}</Chip>
           ))}
         </div>
         {hour && (
           <div className="grid grid-cols-4 gap-1.5">
             {MINUTES.map((m) => (
-              <Chip key={m} active={m === minute} onClick={() => setLine(withTime(line, `${hour}:${m}`))}>:{m}</Chip>
+              <Chip key={m} active={m === minute} onClick={() => setLine(withTime(line, `${hour}:${m}`, today))}>:{m}</Chip>
             ))}
           </div>
         )}

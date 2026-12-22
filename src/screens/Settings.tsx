@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { useBack } from '../back';
 import { PhoneSetup, type Permissions } from '../components/PhoneSetup';
 import { PrimaryButton, Sheet } from '../components/ui';
-import { backupName, parseBackup, toBackup } from '../domain/backup';
+import { parseBackup } from '../domain/backup';
 import { REMIND_OPTIONS, type Data, type Settings as Options } from '../domain/types';
 import { t } from '../i18n';
 import { phone } from '../phone';
@@ -14,6 +14,7 @@ interface Props {
   onPermissions: () => void;
   onOptions: (change: Partial<Options>) => void;
   onRestore: (data: Data) => void;
+  onBackup: () => void;
   onOpenTest: () => void;
   onBack: () => void;
 }
@@ -29,21 +30,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function Settings({ data, today, permissions, onPermissions, onOptions, onRestore, onOpenTest, onBack }: Props) {
+export function Settings({ data, today, permissions, onPermissions, onOptions, onRestore, onBackup, onOpenTest, onBack }: Props) {
   useBack(onBack);
   const file = useRef<HTMLInputElement>(null);
   const [found, setFound] = useState<Data | null>(null);
   const [message, setMessage] = useState('');
   const { settings } = data;
-
-  const backup = async () => {
-    try {
-      setMessage('');
-      if (await phone.shareFile(backupName(today), toBackup(data))) onOptions({ backupDay: today });
-    } catch (e) {
-      setMessage(`${t.error}: ${e instanceof Error ? e.message : e}`);
-    }
-  };
 
   const readFile = async (picked: File | undefined) => {
     if (!picked) return;
@@ -86,7 +78,7 @@ export function Settings({ data, today, permissions, onPermissions, onOptions, o
 
       <Section title={t.backup}>
         <p className="text-sm text-soft">{t.backupWhy}</p>
-        <PrimaryButton onClick={backup}>{t.makeBackup}</PrimaryButton>
+        <PrimaryButton onClick={onBackup}>{t.makeBackup}</PrimaryButton>
         <button type="button" onClick={() => file.current?.click()} className={plainButton}>{t.restore}</button>
         <input
           ref={file} type="file" hidden

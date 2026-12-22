@@ -1,5 +1,11 @@
 {
-  "appId": "app.notiz.diary",
+  "appId": "app.notiz",
   "appName": "Notiz",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notiz",
+      "iconColor": "#A63D40"
+    }
+  }
 }

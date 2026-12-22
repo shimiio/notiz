@@ -6,7 +6,7 @@ import { clientHistory, expectedPrice, monthMoney, needsNote, parsePrice, search
 import type { Entry } from '../src/domain/types.ts';
 
 const parsed = (line: string) => {
-  const { time, who, service, price } = parseQuickEntry(line);
+  const { time, who, service, price } = parseQuickEntry(line, '2026-12-22');
   return [time, who, service, price];
 };
 
@@ -30,13 +30,42 @@ test('does not invent a time or a price', () => {
   assert.deepEqual(parsed('16'), ['16:00', '', '', null]);
 });
 
+test('understands a day written in the line', () => {
+  const day = (line: string, today = '2026-12-22') => {
+    const { date, time, who, price } = parseQuickEntry(line, today);
+    return [date, time, who, price];
+  };
+  assert.deepEqual(day('23.12 16.00 Юля 60'), ['2026-12-23', '16:00', 'Юля', 60]);
+  assert.deepEqual(day('16:00 23.12 Юля'), ['2026-12-23', '16:00', 'Юля', null]);
+  assert.deepEqual(day('23.12 16 Юля'), ['2026-12-23', '16:00', 'Юля', null]);
+  assert.deepEqual(day('23.12 стрижка'), ['2026-12-23', null, 'стрижка', null]);
+  assert.deepEqual(day('23.12.2026 9:30 Юля'), ['2026-12-23', '09:30', 'Юля', null]);
+  assert.deepEqual(day('5 січня 11 Юля 25'), ['2027-01-05', '11:00', 'Юля', 25]);
+  assert.deepEqual(day('завтра 11:00 Юля'), ['2026-12-23', '11:00', 'Юля', null]);
+  assert.deepEqual(day('05.01 11.00 Юля'), ['2027-01-05', '11:00', 'Юля', null]);
+});
+
+test('does not mistake times and prices for days', () => {
+  assert.deepEqual(parseQuickEntry('10.10 Юля', '2026-12-22').time, '10:10');
+  assert.deepEqual(parseQuickEntry('10:12 Юля', '2026-12-22').time, '10:12');
+  assert.deepEqual(parsed('16.00 Юля 20.10'), ['16:00', 'Юля', '', 20.1]);
+  assert.equal(parseQuickEntry('16.00 Юля 20.10', '2026-12-22').date, null);
+  assert.equal(parseQuickEntry('31.02 Юля', '2026-12-22').date, null);
+});
+
+test('service before the name', () => {
+  assert.deepEqual(parsed('16 стрижка Юля 25'), ['16:00', 'Юля', 'стрижка', 25]);
+  assert.deepEqual(parsed('16 стрижка і фарбування Юля'), ['16:00', 'Юля', 'стрижка і фарбування', null]);
+  assert.deepEqual(parsed('16 стрижка 25'), ['16:00', 'стрижка', '', 25]);
+});
+
 test('learns services used before', () => {
-  assert.equal(parseQuickEntry('10:00 Юля ботокс', ['ботокс']).service, 'ботокс');
+  assert.equal(parseQuickEntry('10:00 Юля ботокс', '2026-12-22', ['ботокс']).service, 'ботокс');
 });
 
 test('picking a time replaces the typed one and keeps the price', () => {
-  assert.equal(withTime('Юля 60', '16:00'), '16:00 Юля 60 ');
-  assert.equal(withTime('15.00 Юля 60', '16:00'), '16:00 Юля 60 ');
+  assert.equal(withTime('Юля 60', '16:00', '2026-12-22'), '16:00 Юля 60 ');
+  assert.equal(withTime('15.00 Юля 60', '16:00', '2026-12-22'), '16:00 Юля 60 ');
 });
 
 test('month grid starts on Monday and covers the month', () => {

@@ -3,7 +3,7 @@ import { goBack } from './back';
 import { BottomNav, type Tab } from './components/BottomNav';
 import type { Permissions } from './components/PhoneSetup';
 import { Notice } from './components/ui';
-import { backupDue } from './domain/backup';
+import { backupDue, backupName, toBackup } from './domain/backup';
 import { toKey } from './domain/dates';
 import type { Client, Data, Settings as Options } from './domain/types';
 import { t } from './i18n';
@@ -77,17 +77,33 @@ export function App() {
 
   const setOptions = (options: Partial<Options>) => change((d) => ({ ...d, settings: { ...d.settings, ...options } }));
 
+  const backup = () => {
+    phone.shareFile(backupName(today), toBackup(data)).then(
+      (shared) => { setSyncError(''); if (shared) setOptions({ backupDay: today }); },
+      (e) => setSyncError(String(e?.message ?? e)),
+    );
+  };
+
+  const alert = (error || syncError) && (
+    <p role="alert" className="fixed inset-x-0 top-0 z-20 bg-accent px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-3 font-bold text-white">
+      {error ? t.notSaved : t.error}: {error || syncError}
+    </p>
+  );
+
   if (phone.isNative && !data.settings.setupDone) {
     return <FirstRun permissions={permissions} onPermissions={refresh} onReady={() => setOptions({ setupDone: true })} />;
   }
   if (page === 'test') return <ReminderTest onBack={() => setPage('settings')} />;
   if (page === 'settings') {
     return (
+      <>
       <Settings
         data={data} today={today} permissions={permissions} onPermissions={refresh} onOptions={setOptions}
         onRestore={(restored) => change((d) => ({ ...restored, settings: { ...restored.settings, setupDone: d.settings.setupDone } }))}
-        onOpenTest={() => setPage('test')} onBack={() => setPage(null)}
+        onOpenTest={() => setPage('test')} onBack={() => setPage(null)} onBackup={backup}
       />
+      {alert}
+      </>
     );
   }
 
@@ -104,7 +120,7 @@ export function App() {
           onOpenSettings={() => setPage('settings')}
         >
           {!permissions.notifications && <Notice text={t.notificationsOff} action={t.fix} onClick={() => void phone.allow().then(refresh)} />}
-          {backupDue(data, today) && <Notice text={t.backupDue} action={t.makeBackup} onClick={() => setPage('settings')} />}
+          {backupDue(data, today) && <Notice text={t.backupDue} action={t.makeBackup} onClick={backup} />}
         </Diary>
       )}
       {tab === 'clients' && (
@@ -115,11 +131,7 @@ export function App() {
       )}
       {tab === 'money' && <Money entries={data.entries} today={today} />}
       <BottomNav tab={tab} onSelect={setTab} />
-      {(error || syncError) && (
-        <p role="alert" className="fixed inset-x-0 top-0 z-20 bg-accent px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-3 font-bold text-white">
-          {error ? t.notSaved : t.error}: {error || syncError}
-        </p>
-      )}
+      {alert}
     </>
   );
 }
