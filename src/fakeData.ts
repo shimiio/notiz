@@ -4,9 +4,9 @@ import type { Client, Entry } from './domain/types';
 
 /** Made-up people, for trying the screens before storage exists. */
 export const fakeClients: Client[] = [
-  { id: 'c1', name: 'Оксана', note: 'каре' },
-  { id: 'c2', name: 'Ірина', note: 'блонд, з подругою Мартою' },
-  { id: 'c3', name: 'Ірина', note: 'довге, чубчик' },
+  { id: 'c1', name: 'Оксана', note: 'каре', phone: '+49 151 00000001', address: 'Hauptstraße 1, Musterdorf' },
+  { id: 'c2', name: 'Ірина', note: 'блонд, з подругою Мартою', phone: '', address: '' },
+  { id: 'c3', name: 'Ірина', note: 'довге, чубчик', phone: '', address: '' },
 ];
 
 export function fakeEntries(today: string): Entry[] {

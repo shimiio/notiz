@@ -1,62 +1,125 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { goBack } from './back';
 import { BottomNav, type Tab } from './components/BottomNav';
+import type { Permissions } from './components/PhoneSetup';
+import { Notice } from './components/ui';
+import { backupDue } from './domain/backup';
+import { toKey } from './domain/dates';
+import type { Client, Data, Settings as Options } from './domain/types';
+import { t } from './i18n';
+import { phone } from './phone';
+import { remindersFor } from './reminderText';
 import { Clients } from './screens/Clients';
 import { Diary } from './screens/Diary';
+import { FirstRun } from './screens/FirstRun';
 import { Money } from './screens/Money';
 import { ReminderTest } from './screens/ReminderTest';
-import { toKey } from './domain/dates';
-import type { Client } from './domain/types';
-import { fakeClients, fakeEntries } from './fakeData';
+import { Settings } from './screens/Settings';
+import { useDiary } from './useDiary';
 
-/** Today's date; updates when the app is reopened on another day. */
-function useToday() {
+/** Today's date and permissions, read again every time the app comes back to the screen. */
+function usePhoneState() {
   const [today, setToday] = useState(() => toKey(new Date()));
+  const [permissions, setPermissions] = useState<Permissions | null>(null);
+  const refresh = useCallback(() => {
+    setToday(toKey(new Date()));
+    if (phone.isNative) void phone.permissions().then(setPermissions);
+    else setPermissions({ notifications: true, exact: true });
+  }, []);
   useEffect(() => {
-    const refresh = () => setToday(toKey(new Date()));
+    refresh();
     document.addEventListener('visibilitychange', refresh);
     return () => document.removeEventListener('visibilitychange', refresh);
-  }, []);
-  return today;
+  }, [refresh]);
+  return { today, permissions, refresh };
 }
 
-export function App() {
-  const today = useToday();
-  const [tab, setTab] = useState<Tab>('diary');
-  const [entries, setEntries] = useState(() => fakeEntries(today));
-  const [clients, setClients] = useState(fakeClients);
-  const [testing, setTesting] = useState(false);
-
-  const saveClient = (client: Client) => {
-    const old = clients.find((c) => c.id === client.id);
-    setClients((all) => [...all.filter((c) => c.id !== client.id), client]);
+const saveClient = (client: Client) => (data: Data): Data => {
+  const old = data.clients.find((c) => c.id === client.id);
+  return {
+    ...data,
+    clients: [...data.clients.filter((c) => c.id !== client.id), client],
     // Entries written under the old name follow the rename; "Оксана з сином" stays as typed.
-    if (old && old.name !== client.name) {
-      setEntries((all) => all.map((e) => (e.clientId === client.id && e.who === old.name ? { ...e, who: client.name } : e)));
-    }
+    entries: data.entries.map((e) => (old && e.clientId === client.id && e.who === old.name && old.name !== client.name ? { ...e, who: client.name } : e)),
   };
+};
 
-  const removeClient = (id: string) => {
-    setClients((all) => all.filter((c) => c.id !== id));
-    setEntries((all) => all.map((e) => (e.clientId === id ? { ...e, clientId: null } : e)));
-  };
+const removeClient = (id: string) => (data: Data): Data => ({
+  ...data,
+  clients: data.clients.filter((c) => c.id !== id),
+  entries: data.entries.map((e) => (e.clientId === id ? { ...e, clientId: null } : e)),
+});
 
-  if (testing) return <ReminderTest onBack={() => setTesting(false)} />;
+export function App() {
+  const { today, permissions, refresh } = usePhoneState();
+  const { data, error, change } = useDiary();
+  const [tab, setTab] = useState<Tab>('diary');
+  const [page, setPage] = useState<'settings' | 'test' | null>(null);
+  const [syncError, setSyncError] = useState('');
+
+  const allowed = permissions?.notifications;
+  useEffect(() => {
+    if (!data || !allowed || !phone.isNative) return;
+    phone.sync(remindersFor(data, new Date())).then(() => setSyncError(''), (e) => setSyncError(String(e?.message ?? e)));
+    // `page`: the test screen can cancel everything, so set reminders again after it.
+  }, [data, allowed, today, page]);
+
+  useEffect(() => phone.onBack(() => {
+    if (goBack()) return true;
+    if (tab === 'diary') return false;
+    setTab('diary');
+    return true;
+  }), [tab]);
+
+  if (!data || !permissions) {
+    return error ? <p role="alert" className="p-6 pt-20 font-bold text-accent">{t.notLoaded}: {error}</p> : null;
+  }
+
+  const setOptions = (options: Partial<Options>) => change((d) => ({ ...d, settings: { ...d.settings, ...options } }));
+
+  if (phone.isNative && !data.settings.setupDone) {
+    return <FirstRun permissions={permissions} onPermissions={refresh} onReady={() => setOptions({ setupDone: true })} />;
+  }
+  if (page === 'test') return <ReminderTest onBack={() => setPage('settings')} />;
+  if (page === 'settings') {
+    return (
+      <Settings
+        data={data} today={today} permissions={permissions} onPermissions={refresh} onOptions={setOptions}
+        onRestore={(restored) => change((d) => ({ ...restored, settings: { ...restored.settings, setupDone: d.settings.setupDone } }))}
+        onOpenTest={() => setPage('test')} onBack={() => setPage(null)}
+      />
+    );
+  }
+
   return (
     <>
       {tab === 'diary' && (
         <Diary
           today={today}
-          entries={entries}
-          clients={clients}
-          onSave={(entry) => setEntries((all) => [...all.filter((e) => e.id !== entry.id), entry])}
-          onRemove={(id) => setEntries((all) => all.filter((e) => e.id !== id))}
-          onSaveClient={saveClient}
-          onOpenTest={() => setTesting(true)}
+          entries={data.entries}
+          clients={data.clients}
+          onSave={(entry) => change((d) => ({ ...d, entries: [...d.entries.filter((e) => e.id !== entry.id), entry] }))}
+          onRemove={(id) => change((d) => ({ ...d, entries: d.entries.filter((e) => e.id !== id) }))}
+          onSaveClient={(client) => change(saveClient(client))}
+          onOpenSettings={() => setPage('settings')}
+        >
+          {!permissions.notifications && <Notice text={t.notificationsOff} action={t.fix} onClick={() => void phone.allow().then(refresh)} />}
+          {backupDue(data, today) && <Notice text={t.backupDue} action={t.makeBackup} onClick={() => setPage('settings')} />}
+        </Diary>
+      )}
+      {tab === 'clients' && (
+        <Clients
+          clients={data.clients} entries={data.entries}
+          onSave={(client) => change(saveClient(client))} onRemove={(id) => change(removeClient(id))}
         />
       )}
-      {tab === 'clients' && <Clients clients={clients} entries={entries} onSave={saveClient} onRemove={removeClient} />}
-      {tab === 'money' && <Money entries={entries} today={today} />}
+      {tab === 'money' && <Money entries={data.entries} today={today} />}
       <BottomNav tab={tab} onSelect={setTab} />
+      {(error || syncError) && (
+        <p role="alert" className="fixed inset-x-0 top-0 z-20 bg-accent px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-3 font-bold text-white">
+          {error ? t.notSaved : t.error}: {error || syncError}
+        </p>
+      )}
     </>
   );
 }

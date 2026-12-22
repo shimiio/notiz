@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { ClientSheet } from '../components/ClientSheet';
 import { AddSheet } from '../components/AddSheet';
 import { Calendar } from '../components/Calendar';
 import { DoneSheet } from '../components/DoneSheet';
 import { EditSheet } from '../components/EditSheet';
 import { EntryCard } from '../components/EntryCard';
+import { Chip, Notice } from '../components/ui';
 import { shiftMonth } from '../domain/dates';
-import { expectedPrice, onDay, unconfirmed } from '../domain/diary';
+import { expectedPrice, namesakes, onDay, unconfirmed } from '../domain/diary';
 import { newId } from '../domain/id';
 import type { Client, Entry } from '../domain/types';
 import { formatDay, formatMonth } from '../format';
@@ -19,14 +20,16 @@ interface Props {
   onSave: (entry: Entry) => void;
   onRemove: (id: string) => void;
   onSaveClient: (client: Client) => void;
-  onOpenTest: () => void;
+  onOpenSettings: () => void;
+  /** Notices shown above the day. */
+  children?: ReactNode;
 }
 
 type Open = { kind: 'add' } | { kind: 'edit' | 'done' | 'remember'; entry: Entry } | null;
 
 const roundButton = 'flex size-11 items-center justify-center rounded-full text-2xl active:bg-muted';
 
-export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient, onOpenTest }: Props) {
+export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient, onOpenSettings, children }: Props) {
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(today);
   const [open, setOpen] = useState<Open>(null);
@@ -61,9 +64,9 @@ export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient,
       <header className="flex items-center justify-between pr-2 pb-3 pl-5">
         <h1 className="text-2xl font-extrabold">{formatMonth(month)}</h1>
         <div className="flex">
-          <button type="button" aria-label={t.reminderTest} onClick={onOpenTest} className={roundButton}>
+          <button type="button" aria-label={t.settings} onClick={onOpenSettings} className={roundButton}>
             <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2" aria-hidden="true">
-              <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 20h4" />
+              <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5" />
             </svg>
           </button>
           <button type="button" aria-label={t.prevMonth} onClick={() => setMonth(shiftMonth(month, -1))} className={roundButton}>‹</button>
@@ -73,14 +76,12 @@ export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient,
 
       <Calendar month={month} today={today} selected={selected} counts={counts} onSelect={goTo} />
 
-      {forgotten.length > 0 && forgotten[0].date !== selected && (
-        <button
-          type="button" onClick={() => goTo(forgotten[0].date)}
-          className="mx-5 mt-4 flex min-h-12 w-[calc(100%-2.5rem)] items-center justify-between rounded-2xl bg-blush px-4 font-bold"
-        >
-          {t.unconfirmed(forgotten.length)} <span className="text-accent">{t.show}</span>
-        </button>
-      )}
+      <div className="flex flex-col gap-2 px-5 pt-4 empty:hidden">
+        {children}
+        {forgotten.length > 0 && forgotten[0].date !== selected && (
+          <Notice text={t.unconfirmed(forgotten.length)} action={t.show} onClick={() => goTo(forgotten[0].date)} />
+        )}
+      </div>
 
       <section className="px-5 pt-5">
         <div className="mb-2.5 flex min-h-11 items-center justify-between gap-3">
@@ -118,7 +119,7 @@ export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient,
         <AddSheet day={selected < today ? today : selected} today={today} entries={entries} clients={clients} onSave={save} onClose={close} />
       )}
       {open?.kind === 'edit' && (
-        <EditSheet entry={open.entry} onSave={save} onRemove={() => { onRemove(open.entry.id); close(); }} onClose={close} />
+        <EditSheet entry={open.entry} client={clients.find((c) => c.id === open.entry.clientId)} onSave={save} onRemove={() => { onRemove(open.entry.id); close(); }} onClose={close} />
       )}
       {open?.kind === 'done' && (
         <DoneSheet
@@ -128,11 +129,21 @@ export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient,
       )}
       {open?.kind === 'remember' && (
         <ClientSheet
-          client={{ id: newId(), name: open.entry.who, note: '' }} clients={clients} onClose={close}
+          title={t.remember} client={{ id: newId(), name: open.entry.who, note: '', phone: '', address: '' }} clients={clients} onClose={close}
           onSave={(client) => {
             onSaveClient(client);
             save({ ...open.entry, who: client.name, clientId: client.id });
           }}
+          top={namesakes(clients, open.entry.who).length > 0 && (
+            <div className="flex flex-col gap-2">
+              <p className="font-bold">{t.knownClient}</p>
+              <div className="flex flex-wrap gap-2">
+                {namesakes(clients, open.entry.who).map((c) => (
+                  <Chip key={c.id} onClick={() => save({ ...open.entry, clientId: c.id })}>{c.note ? `${c.name} · ${c.note}` : c.name}</Chip>
+                ))}
+              </div>
+            </div>
+          )}
         />
       )}
     </main>

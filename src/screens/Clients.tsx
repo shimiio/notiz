@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ClientSheet } from '../components/ClientSheet';
-import { inputClass } from '../components/ui';
+import { newId } from '../domain/id';
+import { inputClass, PrimaryButton } from '../components/ui';
 import { VisitList } from '../components/VisitList';
 import { clientHistory, searchClients } from '../domain/diary';
 import type { Client, Entry } from '../domain/types';
@@ -17,12 +18,16 @@ interface Props {
 export function Clients({ clients, entries, onSave, onRemove }: Props) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Client | null>(null);
+  const isNew = open !== null && !clients.some((c) => c.id === open.id);
   const found = searchClients(clients, query);
   const history = open && clientHistory(entries, open.id);
 
   return (
     <main className="mx-auto min-h-dvh max-w-md px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-28">
       <h1 className="mb-4 text-2xl font-extrabold">{t.tabs.clients}</h1>
+      <div className="mb-4">
+        <PrimaryButton onClick={() => setOpen({ id: newId(), name: '', note: '', phone: '', address: '' })}>+ {t.newClient}</PrimaryButton>
+      </div>
       {clients.length > 0 && (
         <input
           type="search" aria-label={t.search} placeholder={t.search} value={query} onChange={(e) => setQuery(e.target.value)}
@@ -54,9 +59,9 @@ export function Clients({ clients, entries, onSave, onRemove }: Props) {
 
       {open && history && (
         <ClientSheet
-          client={open} clients={clients} onClose={() => setOpen(null)}
+          key={open.id} title={isNew ? t.newClient : open.name} client={open} clients={clients} onClose={() => setOpen(null)}
           onSave={(c) => { onSave(c); setOpen(null); }}
-          onRemove={() => { onRemove(open.id); setOpen(null); }}
+          onRemove={isNew ? undefined : () => { onRemove(open.id); setOpen(null); }}
         >
           {history.visits.length > 0 && (
             <section>

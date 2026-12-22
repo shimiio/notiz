@@ -1,4 +1,4 @@
-import type { Client, Entry } from './types';
+import type { Client, Entry } from './types.ts';
 
 export const byTime = (a: Entry, b: Entry) => (a.date + a.time).localeCompare(b.date + b.time);
 
@@ -49,6 +49,9 @@ export function monthMoney(entries: Entry[], day: string, today: string) {
 }
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** Clients already remembered under exactly this name. */
+export const namesakes = (clients: Client[], name: string) => clients.filter((c) => sameName(c.name, name));
 
 /** A second client with the same name needs a note that tells them apart. */
 export const needsNote = (clients: Client[], client: Client) =>

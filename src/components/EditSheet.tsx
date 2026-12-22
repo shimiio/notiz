@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { parsePrice } from '../domain/diary';
-import type { Entry } from '../domain/types';
+import type { Client, Entry } from '../domain/types';
 import { t } from '../i18n';
+import { ContactLinks } from './ContactLinks';
 import { Field, inputClass, PrimaryButton, Sheet } from './ui';
 
 interface Props {
   entry: Entry;
+  client?: Client;
   onSave: (entry: Entry) => void;
   onRemove: () => void;
   onClose: () => void;
 }
 
 /** Change, move to another day, un-mark or delete an entry. */
-export function EditSheet({ entry, onSave, onRemove, onClose }: Props) {
+export function EditSheet({ entry, client, onSave, onRemove, onClose }: Props) {
   const [draft, setDraft] = useState(entry);
   const [priceText, setPriceText] = useState(entry.price === null ? '' : String(entry.price));
   const [sure, setSure] = useState(false);
@@ -29,6 +31,7 @@ export function EditSheet({ entry, onSave, onRemove, onClose }: Props) {
 
   return (
     <Sheet title={t.editEntry} onClose={onClose}>
+      {client && <ContactLinks client={client} />}
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div className="flex gap-3">
           <Field label={t.date}>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useBack } from '../back';
 import { phone } from '../phone';
 import { t } from '../i18n';
 import { nextMornings } from '../domain/schedule';
@@ -10,6 +11,7 @@ const button = 'min-h-14 rounded-2xl bg-accent font-bold text-white active:opaci
 
 /** Temporary screen for checking that reminders survive on real phones. */
 export function ReminderTest({ onBack }: { onBack: () => void }) {
+  useBack(onBack);
   const [time, setTime] = useState('08:00');
   const [status, setStatus] = useState<Awaited<ReturnType<typeof phone.status>>>();
   const [error, setError] = useState('');

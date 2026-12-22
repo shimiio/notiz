@@ -1,3 +1,4 @@
+import { useBack } from '../back';
 import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { t } from '../i18n';
 
@@ -26,6 +27,15 @@ export function Chip({ active, ...props }: ComponentProps<'button'> & { active?:
   );
 }
 
+/** A one-line notice with an action, above the day's entries. */
+export function Notice({ text, action, onClick }: { text: string; action: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-blush px-4 text-left font-bold">
+      {text} <span className="shrink-0 text-accent">{action}</span>
+    </button>
+  );
+}
+
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block min-w-0 flex-1">
@@ -37,6 +47,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 
 /** Panel sliding over the bottom of the screen. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useBack(onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
