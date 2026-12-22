@@ -136,3 +136,10 @@ test('a namesake needs a different note', () => {
   assert.equal(check('Ірина', '', 'a'), false);
   assert.deepEqual(searchClients(clients, 'бло').length, 1);
 });
+
+test('clients are suggested by description and note, names first', () => {
+  const c = (id: string, name: string, note = '') => ({ id, name, note, phone: '', address: '' });
+  const list = [c('1', 'Юля', 'з собакою'), c('2', 'блондинка з 3 поверху'), c('3', 'Собакар')];
+  const ids = (q: string) => suggestClients(list, [], q).map((x) => x.id);
+  assert.deepEqual([ids('собак'), ids('поверх'), ids('блонд пов'), ids('з'), ids('Юля')], [['3', '1'], ['2'], ['2'], [], ['1']]);
+});

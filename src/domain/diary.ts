@@ -12,13 +12,19 @@ export const lastVisit = (entries: Entry[], clientId: string): Entry | undefined
   entries.filter((e) => e.clientId === clientId && e.done).sort(byTime).at(-1);
 
 /** Clients whose name starts with what is typed, most recently visited first. */
+/** Matches the beginning of any word in the name or note, so "собак" finds "Юля · з собакою". Names come first. */
 export function suggestClients(clients: Client[], entries: Entry[], who: string): Client[] {
   const q = who.trim().toLowerCase();
   if (!q) return [];
   const last = (c: Client) => lastVisit(entries, c.id)?.date ?? '';
+  const byName = (c: Client) => c.name.toLowerCase().startsWith(q);
+  const byWords = (c: Client) => {
+    const words = `${c.name} ${c.note}`.toLowerCase().split(/[\s,]+/);
+    return q.length > 1 && q.split(/\s+/).every((part) => words.some((w) => w.startsWith(part)));
+  };
   return clients
-    .filter((c) => c.name.toLowerCase().startsWith(q))
-    .sort((a, b) => last(b).localeCompare(last(a)))
+    .filter((c) => byName(c) || byWords(c))
+    .sort((a, b) => Number(byName(b)) - Number(byName(a)) || last(b).localeCompare(last(a)))
     .slice(0, 4);
 }
 

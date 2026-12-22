@@ -9,3 +9,6 @@ keystore.properties
 
 # Private project brief
 CLAUDE.md
+
+# Personal greeting, see src/greeting.ts
+private/

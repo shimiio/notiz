@@ -6,12 +6,14 @@ import { DoneSheet } from '../components/DoneSheet';
 import { EditSheet } from '../components/EditSheet';
 import { EntryCard } from '../components/EntryCard';
 import { Chip, Notice } from '../components/ui';
+import { GreetingCard } from '../components/GreetingCard';
 import { Decoration } from '../components/Decoration';
 import { phone } from '../phone';
 import { seasonOf } from '../domain/seasons';
 import { shiftMonth } from '../domain/dates';
 import { expectedPrice, namesakes, onDay, unconfirmed } from '../domain/diary';
 import { newId } from '../domain/id';
+import type { Greeting } from '../domain/greeting';
 import type { Client, Entry } from '../domain/types';
 import { formatMonth, formatWeekday } from '../format';
 import { t } from '../i18n';
@@ -25,6 +27,7 @@ interface Props {
   onSaveClient: (client: Client) => void;
   onOpenSettings: () => void;
   decorations: boolean;
+  greeting: Greeting | null;
   /** Notices shown above the day. */
   children?: ReactNode;
 }
@@ -33,13 +36,13 @@ type Open = { kind: 'add' } | { kind: 'edit' | 'done' | 'remember'; entry: Entry
 
 const roundButton = 'flex size-11 items-center justify-center rounded-full text-2xl active:bg-muted';
 
-export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient, onOpenSettings, decorations, children }: Props) {
+export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient, onOpenSettings, decorations, greeting, children }: Props) {
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(today);
   const [open, setOpen] = useState<Open>(null);
 
   const [justDone, setJustDone] = useState('');
-  const season = decorations ? seasonOf(today) : null;
+  const season = !decorations ? null : greeting ? 'birthday' : seasonOf(today);
 
   const goTo = (day: string) => {
     setSelected(day);
@@ -81,6 +84,8 @@ export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient,
           <button type="button" aria-label={t.nextMonth} onClick={() => setMonth(shiftMonth(month, 1))} className={roundButton}>›</button>
         </div>
       </header>
+
+      {greeting && <div className="px-5 pb-4"><GreetingCard greeting={greeting} /></div>}
 
       <Calendar month={month} today={today} selected={selected} counts={counts} onSelect={goTo} />
 

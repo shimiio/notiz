@@ -37,6 +37,13 @@ const things: Record<Season, (i: number) => ReactNode> = {
       <circle r="3.6" fill="#6b4226" />
     </g>
   ),
+  birthday: (i) => (
+    <g>
+      <path d="M0 17 q3 4 0 8" fill="none" stroke="#6b605a" strokeWidth="1" />
+      <ellipse cy="9" rx="6.5" ry="8" fill={LIGHTS[i % 4]} />
+      <ellipse cx="-2.2" cy="6" rx="1.4" ry="2.2" fill="#fff" opacity="0.6" />
+    </g>
+  ),
   autumn: (i) => (
     <g transform={`translate(0 1) rotate(${i % 2 ? 18 : -14})`}>
       <path d="M0 0 C8 5 7 13 0 18 C-7 13 -8 5 0 0Z" fill={LEAVES[i % 3]} />
