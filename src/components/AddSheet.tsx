@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { addDays } from '../domain/dates';
 import { lastVisit, suggestClients } from '../domain/diary';
+import { newId } from '../domain/id';
 import { parseQuickEntry, withTime } from '../domain/quickEntry';
 import type { Client, Entry } from '../domain/types';
 import { formatDay, formatPrice } from '../format';
@@ -42,7 +43,7 @@ export function AddSheet({ day, today, entries, clients, onSave, onClose }: Prop
   const save = () => {
     if (!parsed.time || !parsed.who) return;
     onSave({
-      id: crypto.randomUUID(), date, time: parsed.time, who: parsed.who, service, price, done: false, clientId: picked?.id ?? null,
+      id: newId(), date, time: parsed.time, who: parsed.who, service, price, done: false, clientId: picked?.id ?? null,
     });
   };
 

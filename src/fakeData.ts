@@ -1,4 +1,5 @@
 import { addDays } from './domain/dates';
+import { newId } from './domain/id';
 import type { Client, Entry } from './domain/types';
 
 /** Made-up people, for trying the screens before storage exists. */
@@ -11,7 +12,7 @@ export const fakeClients: Client[] = [
 export function fakeEntries(today: string): Entry[] {
   const row = (
     day: number, time: string, who: string, service: string, price: number | null, done: boolean, clientId: string | null = null,
-  ): Entry => ({ id: crypto.randomUUID(), date: addDays(today, day), time, who, service, price, done, clientId });
+  ): Entry => ({ id: newId(), date: addDays(today, day), time, who, service, price, done, clientId });
   return [
     row(-9, '10:30', 'Ірина', 'фарбування', 40, true, 'c2'),
     row(-6, '11:00', 'Оксана', 'стрижка', 25, true, 'c1'),
