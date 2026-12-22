@@ -94,9 +94,12 @@ function sqliteStorage(): Storage {
 function browserStorage(): Storage {
   return {
     async load() {
-      const saved = localStorage.getItem(DB);
-      if (saved) return JSON.parse(saved) as Data;
       const today = toKey(new Date());
+      const saved = localStorage.getItem(DB);
+      if (saved) {
+        const data = JSON.parse(saved) as Data;
+        return { ...data, settings: { ...emptyData(today).settings, ...data.settings } };
+      }
       return { ...emptyData(today), clients: fakeClients, entries: fakeEntries(today) };
     },
     async save(_, after) {

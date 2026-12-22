@@ -57,6 +57,16 @@ export function App() {
   const [page, setPage] = useState<'settings' | 'test' | null>(null);
   const [syncError, setSyncError] = useState('');
 
+  // Every screen opens from its top.
+  useEffect(() => window.scrollTo(0, 0), [tab, page]);
+
+  const theme = data?.settings.theme;
+  const names = data?.settings.names;
+  useEffect(() => {
+    if (theme) document.documentElement.dataset.theme = theme;
+    if (names) document.documentElement.dataset.names = names;
+  }, [theme, names]);
+
   const allowed = permissions?.notifications;
   useEffect(() => {
     if (!data || !allowed || !phone.isNative) return;
@@ -112,6 +122,7 @@ export function App() {
       {tab === 'diary' && (
         <Diary
           today={today}
+          decorations={data.settings.decorations}
           entries={data.entries}
           clients={data.clients}
           onSave={(entry) => change((d) => ({ ...d, entries: [...d.entries.filter((e) => e.id !== entry.id), entry] }))}

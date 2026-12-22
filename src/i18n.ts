@@ -92,6 +92,12 @@ export const t = {
   ready: 'Все готово',
   notificationsOff: 'Сповіщення вимкнені',
   fix: 'Увімкнути',
+  look: 'Вигляд',
+  theme: 'Колір',
+  themes: { wine: 'Вишневий', sea: 'Синій', forest: 'Зелений', lavender: 'Лавандовий' },
+  names: 'Як писати імена',
+  nameStyles: { hand: 'Від руки', italic: 'Курсив', plain: 'Звичайно' },
+  decorations: 'Святкові прикраси',
   badPrice: 'Напиши суму цифрами',
 
   title: 'Notiz: перевірка нагадувань',

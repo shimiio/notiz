@@ -46,6 +46,11 @@ export const phone = {
     if (display !== 'granted' && phone.isNative) await PhoneSettings.open({ screen: 'notifications' });
   },
 
+  /** A short buzz under the finger, like a key press. */
+  buzz() {
+    navigator.vibrate?.(18);
+  },
+
   async allowExact() {
     await LocalNotifications.changeExactNotificationSetting();
   },

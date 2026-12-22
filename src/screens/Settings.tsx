@@ -1,9 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useBack } from '../back';
 import { PhoneSetup, type Permissions } from '../components/PhoneSetup';
-import { PrimaryButton, Sheet } from '../components/ui';
+import { Chip, PrimaryButton, Sheet } from '../components/ui';
 import { parseBackup } from '../domain/backup';
-import { REMIND_OPTIONS, type Data, type Settings as Options } from '../domain/types';
+import { NAME_STYLES, REMIND_OPTIONS, THEMES, type Data, type Settings as Options } from '../domain/types';
 import { t } from '../i18n';
 import { phone } from '../phone';
 
@@ -74,6 +74,36 @@ export function Settings({ data, today, permissions, onPermissions, onOptions, o
           {t.noteInReminder}
         </label>
         <p className="text-sm text-soft">{t.morningAlways}</p>
+      </Section>
+
+      <Section title={t.look}>
+        <p className="font-bold text-soft">{t.theme}</p>
+        <div className="grid grid-cols-4 gap-2">
+          {THEMES.map((theme) => (
+            <button
+              key={theme} type="button" aria-pressed={settings.theme === theme} onClick={() => onOptions({ theme })}
+              className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 bg-white text-xs font-bold ${settings.theme === theme ? 'border-ink' : 'border-line'}`}
+            >
+              {/* The swatch wears its own theme. */}
+              <span data-theme={theme} className="size-8 rounded-full bg-accent" />
+              {t.themes[theme]}
+            </button>
+          ))}
+        </div>
+        <p className="font-bold text-soft">{t.names}</p>
+        <div className="flex flex-wrap gap-2">
+          {NAME_STYLES.map((names) => (
+            <Chip key={names} active={settings.names === names} onClick={() => onOptions({ names })}>{t.nameStyles[names]}</Chip>
+          ))}
+        </div>
+        <p className="font-name text-name font-semibold text-pen">{t.lineExample}</p>
+        <label className="flex min-h-11 items-center gap-3 font-semibold">
+          <input
+            type="checkbox" className="size-5 shrink-0 accent-accent" checked={settings.decorations}
+            onChange={(e) => onOptions({ decorations: e.target.checked })}
+          />
+          {t.decorations}
+        </label>
       </Section>
 
       <Section title={t.backup}>

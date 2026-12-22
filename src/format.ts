@@ -8,5 +8,7 @@ const euro = new Intl.NumberFormat('uk', { maximumFractionDigits: 2 });
 
 export const formatMonth = (key: string) => `${capital(monthName.format(fromKey(key)))} ${key.slice(0, 4)}`;
 export const formatDay = (key: string) => capital(dayName.format(fromKey(key)));
+const weekday = new Intl.DateTimeFormat('uk', { weekday: 'long' });
+export const formatWeekday = (key: string) => capital(weekday.format(fromKey(key)));
 export const formatShortDay = (key: string) => shortDate.format(fromKey(key));
 export const formatPrice = (price: number) => `${euro.format(price)} €`;

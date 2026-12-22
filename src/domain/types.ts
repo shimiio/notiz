@@ -25,7 +25,15 @@ export interface Entry {
 export const REMIND_OPTIONS = ['evening', 'day', 'twoHours', 'off'] as const;
 export type Remind = (typeof REMIND_OPTIONS)[number];
 
+/** Looks: colours and fonts are defined in style.css. */
+export const THEMES = ['wine', 'sea', 'forest', 'lavender'] as const;
+export const NAME_STYLES = ['hand', 'italic', 'plain'] as const;
+
 export interface Settings {
+  theme: (typeof THEMES)[number];
+  names: (typeof NAME_STYLES)[number];
+  /** Seasonal garlands at the top of the diary. */
+  decorations: boolean;
   remind: Remind;
   /** Put the client's note into the reminder text. */
   noteInReminder: boolean;
@@ -44,5 +52,5 @@ export interface Data {
 export const emptyData = (today: string): Data => ({
   clients: [],
   entries: [],
-  settings: { remind: 'evening', noteInReminder: false, setupDone: false, backupDay: today },
+  settings: { theme: 'wine', names: 'hand', decorations: true, remind: 'evening', noteInReminder: false, setupDone: false, backupDay: today },
 });

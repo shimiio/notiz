@@ -1,5 +1,5 @@
 import { addDays, fromKey, toKey } from './dates.ts';
-import { emptyData, REMIND_OPTIONS, type Client, type Data, type Entry, type Settings } from './types.ts';
+import { emptyData, NAME_STYLES, REMIND_OPTIONS, THEMES, type Client, type Data, type Entry, type Settings } from './types.ts';
 
 const VERSION = 1;
 const DAYS_BETWEEN = 7;
@@ -49,6 +49,9 @@ function settings(x: unknown, today: string): Settings {
   const base = emptyData(today).settings;
   if (!isObject(x)) return base;
   return {
+    theme: THEMES.find((v) => v === x.theme) ?? base.theme,
+    names: NAME_STYLES.find((v) => v === x.names) ?? base.names,
+    decorations: x.decorations !== false,
     remind: REMIND_OPTIONS.find((r) => r === x.remind) ?? base.remind,
     noteInReminder: x.noteInReminder === true,
     setupDone: x.setupDone === true,

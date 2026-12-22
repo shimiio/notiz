@@ -1,6 +1,8 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/caveat';
+@import '@fontsource-variable/lora/wght-italic.css';
 
-/* Colours from the mockup: use as bg-accent, text-ink, border-line and so on. */
+/* Use as bg-accent, text-ink, border-line, font-name and so on. */
 @theme {
   --color-paper: #fbf7f2;
   --color-ink: #2a2421;
@@ -11,9 +13,34 @@
   --color-line: #d9cec4;
   --color-done: #e6efe9;
   --color-done-ink: #2f6a4f;
+  /* Blue ballpoint: names in the day's list. */
+  --color-pen: #2b4a93;
+  --font-name: 'Caveat Variable', cursive;
+  --text-name: 1.75rem;
 }
+
+[data-theme='wine'] { --color-accent: #a63d40; }
+
+/* Colour themes, chosen in the settings (src/domain/types.ts: THEMES). "wine" is the default. */
+[data-theme='sea'] { --color-accent: #2c5f86; --color-blush: #d9e7f1; --color-paper: #f5f8fa; --color-muted: #e5eaee; --color-line: #c6d2db; }
+[data-theme='forest'] { --color-accent: #3b6b4c; --color-blush: #dcebdf; --color-paper: #f7f8f2; --color-muted: #e8ebe1; --color-line: #cdd4c4; }
+[data-theme='lavender'] { --color-accent: #74488a; --color-blush: #eadff0; --color-paper: #faf7fb; --color-muted: #ebe6ee; --color-line: #d5cadb; }
+
+/* How names are written (NAME_STYLES). "hand" is the one above. */
+[data-names='italic'] { --font-name: 'Lora Variable', serif; --text-name: 1.3rem; }
+[data-names='plain'] { --font-name: inherit; --text-name: 1.125rem; }
+[data-names='italic'] .font-name { font-style: italic; }
 
 @layer base {
   body { @apply bg-paper text-ink; }
   button { @apply cursor-pointer; }
+}
+
+/* The tick after "Готово" is drawn like with a pen. */
+.pen-tick { stroke-dasharray: 1; animation: draw 0.45s ease-out 0.15s backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.twinkle { animation: twinkle 2.8s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  .pen-tick, .twinkle { animation: none; }
 }

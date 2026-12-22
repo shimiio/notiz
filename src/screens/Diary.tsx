@@ -6,11 +6,14 @@ import { DoneSheet } from '../components/DoneSheet';
 import { EditSheet } from '../components/EditSheet';
 import { EntryCard } from '../components/EntryCard';
 import { Chip, Notice } from '../components/ui';
+import { Decoration } from '../components/Decoration';
+import { phone } from '../phone';
+import { seasonOf } from '../domain/seasons';
 import { shiftMonth } from '../domain/dates';
 import { expectedPrice, namesakes, onDay, unconfirmed } from '../domain/diary';
 import { newId } from '../domain/id';
 import type { Client, Entry } from '../domain/types';
-import { formatDay, formatMonth } from '../format';
+import { formatMonth, formatWeekday } from '../format';
 import { t } from '../i18n';
 
 interface Props {
@@ -21,6 +24,7 @@ interface Props {
   onRemove: (id: string) => void;
   onSaveClient: (client: Client) => void;
   onOpenSettings: () => void;
+  decorations: boolean;
   /** Notices shown above the day. */
   children?: ReactNode;
 }
@@ -29,10 +33,13 @@ type Open = { kind: 'add' } | { kind: 'edit' | 'done' | 'remember'; entry: Entry
 
 const roundButton = 'flex size-11 items-center justify-center rounded-full text-2xl active:bg-muted';
 
-export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient, onOpenSettings, children }: Props) {
+export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient, onOpenSettings, decorations, children }: Props) {
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(today);
   const [open, setOpen] = useState<Open>(null);
+
+  const [justDone, setJustDone] = useState('');
+  const season = decorations ? seasonOf(today) : null;
 
   const goTo = (day: string) => {
     setSelected(day);
@@ -61,6 +68,7 @@ export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient,
 
   return (
     <main className="mx-auto min-h-dvh max-w-md pt-[calc(env(safe-area-inset-top)+16px)] pb-48">
+      {season && <Decoration season={season} />}
       <header className="flex items-center justify-between pr-2 pb-3 pl-5">
         <h1 className="text-2xl font-extrabold">{formatMonth(month)}</h1>
         <div className="flex">
@@ -84,19 +92,26 @@ export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient,
       </div>
 
       <section className="px-5 pt-5">
-        <div className="mb-2.5 flex min-h-11 items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold">{formatDay(selected)}</h2>
+        {/* Like the page head of a paper diary: big number, weekday over month, red rule. */}
+        <div className="flex items-center justify-between gap-3 border-b-2 border-accent pb-2">
+          <h2 className="flex items-center gap-3">
+            <span className="text-6xl leading-none font-extrabold tracking-tighter">{Number(selected.slice(8))}</span>
+            <span className="leading-snug">
+              <span className="block text-lg font-extrabold">{formatWeekday(selected)}</span>
+              <span className="block text-sm text-soft">{formatMonth(selected)}</span>
+            </span>
+          </h2>
           {(selected !== today || month.slice(0, 7) !== today.slice(0, 7)) && (
             <button type="button" onClick={() => goTo(today)} className="min-h-11 shrink-0 font-bold text-accent">{t.today}</button>
           )}
         </div>
         {dayEntries.length === 0 ? (
-          <p className="rounded-2xl border-[1.5px] border-dashed border-line p-5 text-center font-semibold text-soft">{t.noEntries}</p>
+          <p className="border-b-[1.5px] border-line py-5 font-semibold text-soft">{t.noEntries}</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul>
             {dayEntries.map((entry) => (
               <EntryCard
-                key={entry.id} entry={entry} note={noteFor(entry)} today={today}
+                key={entry.id} entry={entry} note={noteFor(entry)} today={today} justDone={entry.id === justDone}
                 onEdit={() => setOpen({ kind: 'edit', entry })}
                 onDone={() => setOpen({ kind: 'done', entry })}
                 onRemember={() => setOpen({ kind: 'remember', entry })}
@@ -124,7 +139,7 @@ export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient,
       {open?.kind === 'done' && (
         <DoneSheet
           entry={open.entry} suggested={expectedPrice(open.entry, entries)}
-          onDone={(price) => save({ ...open.entry, done: true, price })} onClose={close}
+          onDone={(price) => { phone.buzz(); setJustDone(open.entry.id); save({ ...open.entry, done: true, price }); }} onClose={close}
         />
       )}
       {open?.kind === 'remember' && (
