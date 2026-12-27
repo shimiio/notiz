@@ -7,7 +7,7 @@ import { backupDue, backupName, toBackup } from './domain/backup';
 import { toKey } from './domain/dates';
 import { greetingShown } from './domain/greeting';
 import type { Client, Data, Settings as Options } from './domain/types';
-import { greeting } from './greeting';
+import { greetings } from './greeting';
 import { t } from './i18n';
 import { phone } from './phone';
 import { remindersFor } from './reminderText';
@@ -125,7 +125,7 @@ export function App() {
         <Diary
           today={today}
           decorations={data.settings.decorations}
-          greeting={greeting && greetingShown(greeting, today) ? greeting : null}
+          greeting={greetings.find((g) => greetingShown(g, today)) ?? null}
           entries={data.entries}
           clients={data.clients}
           onSave={(entry) => change((d) => ({ ...d, entries: [...d.entries.filter((e) => e.id !== entry.id), entry] }))}

@@ -42,12 +42,18 @@ export function Diary({ today, entries, clients, onSave, onRemove, onSaveClient,
   const [open, setOpen] = useState<Open>(null);
 
   const [justDone, setJustDone] = useState('');
-  const season = !decorations ? null : greeting ? 'birthday' : seasonOf(today);
+  const season = !decorations ? null : greeting?.garland ?? seasonOf(today);
 
   const goTo = (day: string) => {
     setSelected(day);
     setMonth(day);
   };
+  // Android keeps the app in memory for days: on a new day show that day, not the one left open yesterday.
+  const [shownToday, setShownToday] = useState(today);
+  if (shownToday !== today) {
+    setShownToday(today);
+    goTo(today);
+  }
   const close = () => setOpen(null);
   const save = (entry: Entry) => {
     onSave(entry);

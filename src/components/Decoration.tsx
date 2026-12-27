@@ -37,6 +37,19 @@ const things: Record<Season, (i: number) => ReactNode> = {
       <circle r="3.6" fill="#6b4226" />
     </g>
   ),
+  scissors: (i) => i % 2 ? (
+    // A comb.
+    <g fill={LIGHTS[Math.floor(i / 2) % 4]}>
+      <rect x="-9" y="2" width="18" height="5" rx="2" />
+      {[-8.5, -5.3, -2.1, 1.1, 4.3, 7.1].map((x) => <rect key={x} x={x} y="6" width="1.5" height="9" rx="0.7" />)}
+    </g>
+  ) : (
+    <g fill="none" stroke="var(--color-accent)" strokeWidth="1.8" strokeLinecap="round">
+      <circle cx="-3.8" cy="4" r="2.8" />
+      <circle cx="3.8" cy="4" r="2.8" />
+      <path d="M-2.6 6.6 L4 20 M2.6 6.6 L-4 20" />
+    </g>
+  ),
   birthday: (i) => (
     <g>
       <path d="M0 17 q3 4 0 8" fill="none" stroke="#6b605a" strokeWidth="1" />

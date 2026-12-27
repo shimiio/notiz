@@ -1,6 +1,6 @@
 import { addDays } from './dates.ts';
 
-export type Season = 'newYear' | 'spring' | 'easter' | 'sunflowers' | 'autumn' | 'birthday';
+export type Season = 'newYear' | 'spring' | 'easter' | 'sunflowers' | 'autumn' | 'birthday' | 'scissors';
 
 /** Easter Sunday by the Julian reckoning, which most Ukrainian churches keep, as a Gregorian day. Valid 1900–2099. */
 export function easter(year: number): string {

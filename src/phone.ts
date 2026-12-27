@@ -65,6 +65,8 @@ export const phone = {
     await LocalNotifications.createChannel({ id: CHANNEL, name: t.channel, importance: 4, vibration: true });
     await LocalNotifications.schedule({
       notifications: reminders.map(({ at, ...n }) => ({
+        // Lets a text longer than one line unfold.
+        ...(n.body && { largeBody: n.body }),
         ...n,
         channelId: CHANNEL,
         // allowWhileIdle: fire even when the phone is in deep sleep

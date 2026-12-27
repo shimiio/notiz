@@ -1,8 +1,10 @@
 import { addDays, fromKey } from './dates.ts';
+import type { Season } from './seasons.ts';
 
 export interface Greeting {
   /** "MM-DD", the same day every year. */
   date: string;
+  garland: Season;
   title: string;
   text: string;
 }

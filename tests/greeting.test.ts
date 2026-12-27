@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { greetingShown, nextGreeting } from '../src/domain/greeting.ts';
 import { toKey } from '../src/domain/dates.ts';
 
-const g = (date: string) => ({ date, title: '', text: '' });
+const g = (date: string) => ({ date, garland: 'birthday' as const, title: '', text: '' });
 
 test('greeting stays for three days, also over New Year', () => {
   assert.deepEqual(['2027-05-09', '2027-05-10', '2027-05-12', '2027-05-13'].map((d) => greetingShown(g('05-10'), d)), [false, true, true, false]);
